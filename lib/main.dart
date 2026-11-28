@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'navigation/vault_router.dart';
 import 'theme/vault_theme.dart';
@@ -10,6 +12,30 @@ void main() {
   runApp(const VaultOSApp());
 }
 
+class _VaultRouteObserver extends NavigatorObserver {
+  _VaultRouteObserver(this.onRouteChanged);
+  final ValueChanged<String> onRouteChanged;
+
+  void _notify(Route<dynamic>? route) {
+    final name = route?.settings.name;
+    if (name != null && name.isNotEmpty) {
+      onRouteChanged(name);
+    }
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _notify(route);
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      _notify(newRoute);
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _notify(previousRoute);
+}
+
 /// VaultOS 15-Screen Open-Source Freemium Preview by NdroidHub (ndroidhub@tuta.io).
 class VaultOSApp extends StatefulWidget {
   const VaultOSApp({super.key});
@@ -20,9 +46,23 @@ class VaultOSApp extends StatefulWidget {
 
 class _VaultOSAppState extends State<VaultOSApp> {
   final VaultThemeController _themeController = VaultThemeController();
+  final GlobalKey<NavigatorState> _navKey = GlobalKey<NavigatorState>();
+  final ValueNotifier<String> _currentRoute = ValueNotifier<String>('/gallery');
+  late final _VaultRouteObserver _observer;
+
+  @override
+  void initState() {
+    super.initState();
+    _observer = _VaultRouteObserver((name) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _currentRoute.value = name;
+      });
+    });
+  }
 
   @override
   void dispose() {
+    _currentRoute.dispose();
     _themeController.dispose();
     super.dispose();
   }
@@ -35,6 +75,8 @@ class _VaultOSAppState extends State<VaultOSApp> {
         animation: _themeController,
         builder: (context, _) {
           return MaterialApp(
+            navigatorKey: _navKey,
+            navigatorObservers: [_observer],
             title: 'VaultOS Free Preview — NdroidHub Studio',
             debugShowCheckedModeBanner: false,
             theme: VaultTheme.lightTheme,
@@ -44,7 +86,11 @@ class _VaultOSAppState extends State<VaultOSApp> {
             onGenerateRoute: VaultRouter.onGenerateRoute,
             builder: (context, child) {
               if (child == null) return const SizedBox.shrink();
-              return _FreePreviewWrapper(child: child);
+              return _FreePreviewWrapper(
+                navKey: _navKey,
+                routeNotifier: _currentRoute,
+                child: child,
+              );
             },
           );
         },
@@ -53,9 +99,137 @@ class _VaultOSAppState extends State<VaultOSApp> {
   }
 }
 
-class _FreePreviewWrapper extends StatelessWidget {
-  const _FreePreviewWrapper({required this.child});
+class _FreePreviewWrapper extends StatefulWidget {
+  const _FreePreviewWrapper({
+    required this.navKey,
+    required this.routeNotifier,
+    required this.child,
+  });
+
+  final GlobalKey<NavigatorState> navKey;
+  final ValueNotifier<String> routeNotifier;
   final Widget child;
+
+  @override
+  State<_FreePreviewWrapper> createState() => _FreePreviewWrapperState();
+}
+
+class _FreePreviewWrapperState extends State<_FreePreviewWrapper> {
+  Timer? _upsellTimer;
+  bool _dialogOpen = false;
+  bool _dismissedOnce = false;
+  int _screensSinceDismiss = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.routeNotifier.addListener(_onRouteChange);
+  }
+
+  @override
+  void dispose() {
+    widget.routeNotifier.removeListener(_onRouteChange);
+    _upsellTimer?.cancel();
+    super.dispose();
+  }
+
+  void _onRouteChange() {
+    _upsellTimer?.cancel();
+    if (!kIsWeb) return;
+
+    final idx = VaultRouter.screens
+        .indexWhere((s) => s.route == widget.routeNotifier.value);
+    // First 5 screens (indices 0..4) and /gallery (-1) remain 100% pop-up free.
+    if (idx < 5) return;
+
+    if (_dismissedOnce) {
+      _screensSinceDismiss++;
+      if (_screensSinceDismiss < 2) return;
+      _dismissedOnce = false;
+      _screensSinceDismiss = 0;
+    }
+
+    _upsellTimer = Timer(const Duration(seconds: 11), () {
+      if (!mounted || _dialogOpen) return;
+      final navCtx = widget.navKey.currentContext;
+      if (navCtx == null) return;
+      _openConversionModal(navCtx);
+    });
+  }
+
+  Future<void> _openConversionModal(BuildContext navCtx) async {
+    _dialogOpen = true;
+    await showDialog<void>(
+      context: navCtx,
+      barrierDismissible: true,
+      builder: (ctx) => Dialog(
+        backgroundColor: VaultColors.obsidian,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+          side: const BorderSide(color: VaultColors.electricLemon, width: 2),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Unlock All 150 Production Screens',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: VaultColors.electricLemon,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Get complete Flutter 3.x + React/Tailwind source code, full Figma Design System, and Commercial Agency License.',
+                  style: TextStyle(
+                    fontSize: 14,
+                    height: 1.45,
+                    color: VaultColors.pure,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => openExternalUrl(kGumroadBundleUrl),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: VaultColors.electricLemon,
+                      foregroundColor: VaultColors.obsidian,
+                      shape: const StadiumBorder(),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: const Text(
+                      'Buy Full Bundle Now (\$24–\$59) ↗',
+                      style: TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Center(
+                  child: TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    child: const Text(
+                      'Continue Preview',
+                      style: TextStyle(color: VaultColors.mutedDark),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    _dialogOpen = false;
+    _dismissedOnce = true;
+    _screensSinceDismiss = 0;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +269,7 @@ class _FreePreviewWrapper extends StatelessWidget {
       return Column(
         children: [
           banner,
-          Expanded(child: child),
+          Expanded(child: widget.child),
         ],
       );
     }
@@ -117,7 +291,7 @@ class _FreePreviewWrapper extends StatelessWidget {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(28),
-                  child: child,
+                  child: widget.child,
                 ),
               ),
             ),
