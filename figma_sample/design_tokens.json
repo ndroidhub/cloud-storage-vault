@@ -1,0 +1,49 @@
+{
+  "$metadata": {
+    "name": "VaultOS Design System",
+    "author": "NdroidHub Studio",
+    "support": "ndroidhub@tuta.io",
+    "package": "com.ndroidhub.vaultos",
+    "style": "High-Contrast Neo-Brutalist Swiss Tactile Bento UI"
+  },
+  "global": {
+    "color": {
+      "brand": {
+        "electric-lemon": { "value": "#FCEF70", "type": "color" },
+        "warm-butter": { "value": "#FEF7B3", "type": "color" },
+        "obsidian": { "value": "#0E0E0E", "type": "color" },
+        "mist": { "value": "#D9D9D9", "type": "color" },
+        "pure": { "value": "#FFFFFF", "type": "color" }
+      },
+      "semantic": {
+        "emerald": { "value": "#10B981", "type": "color" },
+        "crimson": { "value": "#EF4444", "type": "color" }
+      }
+    },
+    "fontFamilies": {
+      "display": { "value": "Plus Jakarta Sans", "type": "fontFamilies" },
+      "body": { "value": "Inter", "type": "fontFamilies" }
+    },
+    "borderRadius": {
+      "bento": { "value": "26px", "type": "borderRadius" },
+      "pill": { "value": "9999px", "type": "borderRadius" }
+    },
+    "borderWidth": {
+      "swiss": { "value": "1.5px", "type": "borderWidth" }
+    }
+  },
+  "light": {
+    "bg": { "value": "{color.brand.mist}", "type": "color" },
+    "card": { "value": "{color.brand.pure}", "type": "color" },
+    "card-alt": { "value": "{color.brand.warm-butter}", "type": "color" },
+    "text": { "value": "{color.brand.obsidian}", "type": "color" },
+    "border": { "value": "{color.brand.obsidian}", "type": "color" }
+  },
+  "dark": {
+    "bg": { "value": "{color.brand.obsidian}", "type": "color" },
+    "card": { "value": "#1A1A1A", "type": "color" },
+    "card-alt": { "value": "#242424", "type": "color" },
+    "text": { "value": "{color.brand.pure}", "type": "color" },
+    "border": { "value": "#2E2E2E", "type": "color" }
+  }
+}
