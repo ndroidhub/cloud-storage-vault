@@ -36,7 +36,7 @@ class _VaultRouteObserver extends NavigatorObserver {
       _notify(previousRoute);
 }
 
-/// VaultOS 30-Free + 120-Pro Live Preview by NdroidHub (ndroidhub@tuta.io).
+/// VaultOS 30-Screen Open-Source Preview by NdroidHub (ndroidhub@tuta.io).
 class VaultOSApp extends StatefulWidget {
   const VaultOSApp({super.key});
 
@@ -61,7 +61,7 @@ class _VaultOSAppState extends State<VaultOSApp> {
         animation: _themeController,
         builder: (context, _) {
           return MaterialApp(
-            title: 'VaultOS Live Preview — NdroidHub Studio',
+            title: 'VaultOS Open-Source Preview — NdroidHub Studio',
             debugShowCheckedModeBanner: false,
             theme: VaultTheme.lightTheme,
             darkTheme: VaultTheme.darkTheme,
@@ -89,9 +89,6 @@ class _FreePreviewHomeState extends State<_FreePreviewHome> {
 
   Timer? _upsellTimer;
   bool _showConversionModal = false;
-  bool _dismissedOnce = false;
-  int _screensSinceDismiss = 0;
-  int _activeBatch = 0;
 
   @override
   void initState() {
@@ -118,23 +115,14 @@ class _FreePreviewHomeState extends State<_FreePreviewHome> {
   }
 
   void _onRouteChange() {
-    final idx = _screenIndexForRoute(_currentRoute.value);
-    if (mounted) {
-      setState(() {
-        if (idx >= 0) _activeBatch = idx ~/ 50;
-      });
-    }
+    if (mounted) setState(() {});
     _upsellTimer?.cancel();
-    if (!kIsWeb || idx < 5) return;
+    if (!kIsWeb) return;
 
-    if (_dismissedOnce) {
-      _screensSinceDismiss++;
-      if (_screensSinceDismiss < 2) return;
-      _dismissedOnce = false;
-      _screensSinceDismiss = 0;
-    }
+    final idx = _screenIndexForRoute(_currentRoute.value);
+    if (idx < 5) return;
 
-    _upsellTimer = Timer(const Duration(seconds: 11), () {
+    _upsellTimer = Timer(const Duration(seconds: 13), () {
       if (!mounted) return;
       setState(() => _showConversionModal = true);
     });
@@ -144,11 +132,6 @@ class _FreePreviewHomeState extends State<_FreePreviewHome> {
     if (index < 0 || index >= VaultRouter.screens.length) return;
     _phoneNavKey.currentState
         ?.pushReplacementNamed(VaultRouter.screens[index].route);
-  }
-
-  void _selectBatch(int batch) {
-    setState(() => _activeBatch = batch);
-    _jumpToIndex(batch * 50);
   }
 
   @override
@@ -172,7 +155,7 @@ class _FreePreviewHomeState extends State<_FreePreviewHome> {
         runSpacing: 8,
         children: [
           const Text(
-            'VaultOS Open-Source Preview (30 Free + 120 Pro Locked) — NdroidHub',
+            'VaultOS Open-Source 30-Screen Preview (100% Free) — NdroidHub',
             style: TextStyle(
               color: VaultColors.obsidian,
               fontWeight: FontWeight.w700,
@@ -195,13 +178,7 @@ class _FreePreviewHomeState extends State<_FreePreviewHome> {
     final modalOverlay = _showConversionModal
         ? Positioned.fill(
             child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  _showConversionModal = false;
-                  _dismissedOnce = true;
-                  _screensSinceDismiss = 0;
-                });
-              },
+              onTap: () => setState(() => _showConversionModal = false),
               child: Container(
                 color: Colors.black.withValues(alpha: 0.78),
                 child: Center(
@@ -252,7 +229,7 @@ class _FreePreviewHomeState extends State<_FreePreviewHome> {
                                     const EdgeInsets.symmetric(vertical: 15),
                               ),
                               child: const Text(
-                                'Buy Full Bundle Now (\$24–\$59) ↗',
+                                'Buy Full 150-Screen Bundle Now (\$24–\$59) ↗',
                                 style: TextStyle(fontWeight: FontWeight.w800),
                               ),
                             ),
@@ -260,13 +237,8 @@ class _FreePreviewHomeState extends State<_FreePreviewHome> {
                           const SizedBox(height: 10),
                           Center(
                             child: TextButton(
-                              onPressed: () {
-                                setState(() {
-                                  _showConversionModal = false;
-                                  _dismissedOnce = true;
-                                  _screensSinceDismiss = 0;
-                                });
-                              },
+                              onPressed: () =>
+                                  setState(() => _showConversionModal = false),
                               child: const Text(
                                 'Continue Preview',
                                 style: TextStyle(color: VaultColors.mutedDark),
@@ -300,12 +272,9 @@ class _FreePreviewHomeState extends State<_FreePreviewHome> {
     }
 
     final currentIdx = _screenIndexForRoute(_currentRoute.value);
-    final batchStart = _activeBatch * 50;
-    final batchEnd = (batchStart + 50).clamp(0, VaultRouter.screens.length);
-    final batchScreens = VaultRouter.screens.sublist(batchStart, batchEnd);
-    final selectedInBatch = (currentIdx >= batchStart && currentIdx < batchEnd)
+    final selectedRoute = currentIdx >= 0
         ? VaultRouter.screens[currentIdx].route
-        : batchScreens.first.route;
+        : VaultRouter.screens.first.route;
 
     return Scaffold(
       backgroundColor: VaultColors.obsidian,
@@ -315,30 +284,8 @@ class _FreePreviewHomeState extends State<_FreePreviewHome> {
             children: [
               banner,
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _BatchTab(
-                        label: 'Batch 1 (001–050)',
-                        active: _activeBatch == 0,
-                        onTap: () => _selectBatch(0)),
-                    _BatchTab(
-                        label: 'Batch 2 (051–100)',
-                        active: _activeBatch == 1,
-                        onTap: () => _selectBatch(1)),
-                    _BatchTab(
-                        label: 'Batch 3 (101–150)',
-                        active: _activeBatch == 2,
-                        onTap: () => _selectBatch(2)),
-                  ],
-                ),
-              ),
-              Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Wrap(
                   alignment: WrapAlignment.center,
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -362,18 +309,17 @@ class _FreePreviewHomeState extends State<_FreePreviewHome> {
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
-                          value: selectedInBatch,
+                          value: selectedRoute,
                           dropdownColor: VaultColors.obsidianCard,
                           style: const TextStyle(
                             color: VaultColors.pure,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
-                          items: batchScreens
+                          items: VaultRouter.screens
                               .map((s) => DropdownMenuItem<String>(
                                     value: s.route,
-                                    child: Text(
-                                        '${s.code} — ${s.title}${s.isFree ? '' : ' (Pro)'}'),
+                                    child: Text('${s.code} — ${s.title}'),
                                   ))
                               .toList(),
                           onChanged: (route) {
@@ -435,44 +381,6 @@ class _FreePreviewHomeState extends State<_FreePreviewHome> {
           ),
           modalOverlay,
         ],
-      ),
-    );
-  }
-}
-
-class _BatchTab extends StatelessWidget {
-  const _BatchTab({
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: active ? VaultColors.electricLemon : VaultColors.obsidianCard,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: active ? VaultColors.electricLemon : VaultColors.darkBorder,
-            width: 1.5,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            color: active ? VaultColors.obsidian : VaultColors.pure,
-          ),
-        ),
       ),
     );
   }

@@ -11,7 +11,7 @@
 
 **VaultOS** is a production-grade **Flutter cloud storage UI kit** and **encrypted file vault app template** engineered by **NdroidHub** (`ndroidhub@tuta.io`). Built in a **High-Contrast Neo-Brutalist Swiss Tactile Bento** aesthetic, VaultOS bridges mobile (`390×844`), tablet, watchOS, and responsive desktop (`1440×900`) workflows with full Light Mode and Dark Mode parity, custom vector painters, and Figma Variables design tokens.
 
-This open-source GitHub edition gives developers and product designers **30 fully unlocked Flutter 3.x screens (20% of the 150-screen bundle)** plus **30 matching layered vector SVG artboards** and `design_tokens.json`, alongside an interactive preview of all **120 locked Pro screens** (`001`–`150`) inside the live web demo.
+This open-source GitHub repository (`lib/` & `figma_sample/`) includes **30 free production Flutter 3.x screens (20% of the 150-screen bundle)** plus **30 matching layered vector SVG artboards** and `design_tokens.json` ready to clone and run. Meanwhile, the **[Live Interactive Web Demo on GitHub Pages](https://ndroidhub.github.io/cloud-storage-vault/)** lets you browse and interact with **all 150 real screens (`001`–`150`)** across `Batch 1 (001–050)`, `Batch 2 (051–100)`, and `Batch 3 (101–150)` live in your browser!
 
 ---
 
