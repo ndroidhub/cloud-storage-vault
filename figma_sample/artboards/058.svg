@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" fill="none">
+  <g id="Background">
+    <rect width="390" height="844" fill="#0E0E0E"/>
+  </g>
+  <g id="TopBar">
+    <text x="20" y="48" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#A0A0A0">SCREEN 058 • SECURITY</text>
+    <text x="20" y="74" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">Zero-Knowledge Private Safe</text>
+    <text x="20" y="94" font-family="Inter, sans-serif" font-size="12" fill="#A0A0A0">Alex Morgan • San Francisco, CA</text>
+  </g>
+  <g id="HeroBentoCard">
+    <rect x="20" y="116" width="350" height="232" rx="26" fill="#1A1A1A" stroke="#2E2E2E" stroke-width="1.5"/>
+    <circle cx="340" cy="146" r="16" fill="#0E0E0E" stroke="#0E0E0E" stroke-width="1.5"/>
+    <text x="340" y="151" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#FCEF70">↗</text>
+    <circle cx="112" cy="232" r="50" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="16"/>
+    <line x1="155.0" y1="230.3" x2="169.0" y2="234.3" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="154.5" y1="238.7" x2="167.4" y2="245.3" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="152.4" y1="246.9" x2="163.7" y2="255.9" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="148.7" y1="254.4" x2="158.1" y2="265.5" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="143.6" y1="261.2" x2="150.7" y2="273.9" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="137.3" y1="266.8" x2="141.7" y2="280.6" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="130.0" y1="271.0" x2="131.7" y2="285.5" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="122.1" y1="273.8" x2="120.9" y2="288.3" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="113.7" y1="275.0" x2="109.7" y2="289.0" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="105.3" y1="274.5" x2="98.7" y2="287.4" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="97.1" y1="272.4" x2="88.1" y2="283.7" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="89.6" y1="268.7" x2="78.5" y2="278.1" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="82.8" y1="263.6" x2="70.1" y2="270.7" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="77.2" y1="257.3" x2="63.4" y2="261.7" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="73.0" y1="250.0" x2="58.5" y2="251.7" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="70.2" y1="242.1" x2="55.7" y2="240.9" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="69.0" y1="233.7" x2="55.0" y2="229.7" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="69.5" y1="225.3" x2="56.6" y2="218.7" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="71.6" y1="217.1" x2="60.3" y2="208.1" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="75.3" y1="209.6" x2="65.9" y2="198.5" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="80.4" y1="202.8" x2="73.3" y2="190.1" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="86.7" y1="197.2" x2="82.3" y2="183.4" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="94.0" y1="193.0" x2="92.3" y2="178.5" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="101.9" y1="190.2" x2="103.1" y2="175.7" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="110.3" y1="189.0" x2="114.3" y2="175.0" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="118.7" y1="189.5" x2="125.3" y2="176.6" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="126.9" y1="191.6" x2="135.9" y2="180.3" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="134.4" y1="195.3" x2="145.5" y2="185.9" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="141.2" y1="200.4" x2="153.9" y2="193.3" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="146.8" y1="206.7" x2="160.6" y2="202.3" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="151.0" y1="214.0" x2="165.5" y2="212.3" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <line x1="153.8" y1="221.9" x2="168.3" y2="223.1" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+    <circle cx="112" cy="232" r="50" fill="none" stroke="#FCEF70" stroke-width="16" stroke-linecap="round" stroke-dasharray="314.2 314.2" transform="rotate(-90 112 232)"/>
+    <text x="112" y="240" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF">AES</text>
+    <text x="190" y="220" font-family="Plus Jakarta Sans, sans-serif" font-size="17" font-weight="800" fill="#FFFFFF">Zero-Knowledge Private Safe</text>
+    <text x="190" y="244" font-family="Inter, sans-serif" font-size="12" fill="#A0A0A0">SOC 2 Type II • HIPAA</text>
+    <text x="190" y="264" font-family="Inter, sans-serif" font-size="12" fill="#A0A0A0">NdroidHub Studio</text>
+  </g>
+  <g id="BentoDetails">
+    <rect x="20" y="364" width="350" height="170" rx="26" fill="#FCEF70" stroke="#0E0E0E" stroke-width="1.5"/>
+    <text x="38" y="404" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#0E0E0E">Zero-Knowledge Controls</text>
+    <text x="38" y="428" font-family="Inter, sans-serif" font-size="12" fill="#0E0E0E">Sarah Jenkins (Austin) • Marcus Vance (NYC)</text>
+    <rect x="38" y="454" width="314" height="52" rx="26" fill="#0E0E0E"/>
+    <text x="195" y="485" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">ndroidhub@tuta.io</text>
+  </g>
+  <g id="FooterCard">
+    <rect x="20" y="550" width="350" height="168" rx="26" fill="#1A1A1A" stroke="#2E2E2E" stroke-width="1.5"/>
+    <text x="38" y="588" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">AES-256-GCM • US-West-2</text>
+    <text x="38" y="612" font-family="Inter, sans-serif" font-size="12" fill="#A0A0A0">VaultOS Enterprise Ready</text>
+  </g>
+</svg>
