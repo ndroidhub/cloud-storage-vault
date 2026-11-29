@@ -36,7 +36,7 @@ class _VaultRouteObserver extends NavigatorObserver {
       _notify(previousRoute);
 }
 
-/// VaultOS 15-Screen Open-Source Freemium Preview by NdroidHub (ndroidhub@tuta.io).
+/// VaultOS 30-Free + 120-Pro Live Preview by NdroidHub (ndroidhub@tuta.io).
 class VaultOSApp extends StatefulWidget {
   const VaultOSApp({super.key});
 
@@ -46,23 +46,9 @@ class VaultOSApp extends StatefulWidget {
 
 class _VaultOSAppState extends State<VaultOSApp> {
   final VaultThemeController _themeController = VaultThemeController();
-  final GlobalKey<NavigatorState> _navKey = GlobalKey<NavigatorState>();
-  final ValueNotifier<String> _currentRoute = ValueNotifier<String>('/gallery');
-  late final _VaultRouteObserver _observer;
-
-  @override
-  void initState() {
-    super.initState();
-    _observer = _VaultRouteObserver((name) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _currentRoute.value = name;
-      });
-    });
-  }
 
   @override
   void dispose() {
-    _currentRoute.dispose();
     _themeController.dispose();
     super.dispose();
   }
@@ -75,23 +61,12 @@ class _VaultOSAppState extends State<VaultOSApp> {
         animation: _themeController,
         builder: (context, _) {
           return MaterialApp(
-            navigatorKey: _navKey,
-            navigatorObservers: [_observer],
-            title: 'VaultOS Free Preview — NdroidHub Studio',
+            title: 'VaultOS Live Preview — NdroidHub Studio',
             debugShowCheckedModeBanner: false,
             theme: VaultTheme.lightTheme,
             darkTheme: VaultTheme.darkTheme,
             themeMode: _themeController.themeMode,
-            initialRoute: '/gallery',
-            onGenerateRoute: VaultRouter.onGenerateRoute,
-            builder: (context, child) {
-              if (child == null) return const SizedBox.shrink();
-              return _FreePreviewWrapper(
-                navKey: _navKey,
-                routeNotifier: _currentRoute,
-                child: child,
-              );
-            },
+            home: const _FreePreviewHome(initialRoute: '/gallery'),
           );
         },
       ),
@@ -99,36 +74,41 @@ class _VaultOSAppState extends State<VaultOSApp> {
   }
 }
 
-class _FreePreviewWrapper extends StatefulWidget {
-  const _FreePreviewWrapper({
-    required this.navKey,
-    required this.routeNotifier,
-    required this.child,
-  });
-
-  final GlobalKey<NavigatorState> navKey;
-  final ValueNotifier<String> routeNotifier;
-  final Widget child;
+class _FreePreviewHome extends StatefulWidget {
+  const _FreePreviewHome({required this.initialRoute});
+  final String initialRoute;
 
   @override
-  State<_FreePreviewWrapper> createState() => _FreePreviewWrapperState();
+  State<_FreePreviewHome> createState() => _FreePreviewHomeState();
 }
 
-class _FreePreviewWrapperState extends State<_FreePreviewWrapper> {
+class _FreePreviewHomeState extends State<_FreePreviewHome> {
+  final GlobalKey<NavigatorState> _phoneNavKey = GlobalKey<NavigatorState>();
+  late final ValueNotifier<String> _currentRoute;
+  late final _VaultRouteObserver _observer;
+
   Timer? _upsellTimer;
   bool _showConversionModal = false;
   bool _dismissedOnce = false;
   int _screensSinceDismiss = 0;
+  int _activeBatch = 0;
 
   @override
   void initState() {
     super.initState();
-    widget.routeNotifier.addListener(_onRouteChange);
+    _currentRoute = ValueNotifier<String>(widget.initialRoute);
+    _observer = _VaultRouteObserver((name) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _currentRoute.value = name;
+      });
+    });
+    _currentRoute.addListener(_onRouteChange);
   }
 
   @override
   void dispose() {
-    widget.routeNotifier.removeListener(_onRouteChange);
+    _currentRoute.removeListener(_onRouteChange);
+    _currentRoute.dispose();
     _upsellTimer?.cancel();
     super.dispose();
   }
@@ -138,13 +118,14 @@ class _FreePreviewWrapperState extends State<_FreePreviewWrapper> {
   }
 
   void _onRouteChange() {
-    if (mounted) setState(() {});
+    final idx = _screenIndexForRoute(_currentRoute.value);
+    if (mounted) {
+      setState(() {
+        if (idx >= 0) _activeBatch = idx ~/ 50;
+      });
+    }
     _upsellTimer?.cancel();
-    if (!kIsWeb) return;
-
-    final idx = _screenIndexForRoute(widget.routeNotifier.value);
-    // First 5 screens (indices 0..4) and /gallery (-1) remain 100% pop-up free.
-    if (idx < 5) return;
+    if (!kIsWeb || idx < 5) return;
 
     if (_dismissedOnce) {
       _screensSinceDismiss++;
@@ -161,17 +142,24 @@ class _FreePreviewWrapperState extends State<_FreePreviewWrapper> {
 
   void _jumpToIndex(int index) {
     if (index < 0 || index >= VaultRouter.screens.length) return;
-    widget.navKey.currentState
+    _phoneNavKey.currentState
         ?.pushReplacementNamed(VaultRouter.screens[index].route);
+  }
+
+  void _selectBatch(int batch) {
+    setState(() => _activeBatch = batch);
+    _jumpToIndex(batch * 50);
   }
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final currentIdx = _screenIndexForRoute(widget.routeNotifier.value);
-    final selectedRoute = currentIdx >= 0
-        ? VaultRouter.screens[currentIdx].route
-        : VaultRouter.screens.first.route;
+    final phoneNavigator = Navigator(
+      key: _phoneNavKey,
+      observers: [_observer],
+      initialRoute: widget.initialRoute,
+      onGenerateRoute: VaultRouter.onGenerateRoute,
+    );
 
     final banner = Container(
       width: double.infinity,
@@ -184,7 +172,7 @@ class _FreePreviewWrapperState extends State<_FreePreviewWrapper> {
         runSpacing: 8,
         children: [
           const Text(
-            'VaultOS Open-Source 15-Screen Preview (100% Free) — NdroidHub',
+            'VaultOS Open-Source Preview (30 Free + 120 Pro Locked) — NdroidHub',
             style: TextStyle(
               color: VaultColors.obsidian,
               fontWeight: FontWeight.w700,
@@ -296,18 +284,28 @@ class _FreePreviewWrapperState extends State<_FreePreviewWrapper> {
         : const SizedBox.shrink();
 
     if (width <= 520) {
-      return Stack(
-        children: [
-          Column(
-            children: [
-              banner,
-              Expanded(child: widget.child),
-            ],
-          ),
-          modalOverlay,
-        ],
+      return Scaffold(
+        body: Stack(
+          children: [
+            Column(
+              children: [
+                banner,
+                Expanded(child: phoneNavigator),
+              ],
+            ),
+            modalOverlay,
+          ],
+        ),
       );
     }
+
+    final currentIdx = _screenIndexForRoute(_currentRoute.value);
+    final batchStart = _activeBatch * 50;
+    final batchEnd = (batchStart + 50).clamp(0, VaultRouter.screens.length);
+    final batchScreens = VaultRouter.screens.sublist(batchStart, batchEnd);
+    final selectedInBatch = (currentIdx >= batchStart && currentIdx < batchEnd)
+        ? VaultRouter.screens[currentIdx].route
+        : batchScreens.first.route;
 
     return Scaffold(
       backgroundColor: VaultColors.obsidian,
@@ -317,8 +315,30 @@ class _FreePreviewWrapperState extends State<_FreePreviewWrapper> {
             children: [
               banner,
               Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _BatchTab(
+                        label: 'Batch 1 (001–050)',
+                        active: _activeBatch == 0,
+                        onTap: () => _selectBatch(0)),
+                    _BatchTab(
+                        label: 'Batch 2 (051–100)',
+                        active: _activeBatch == 1,
+                        onTap: () => _selectBatch(1)),
+                    _BatchTab(
+                        label: 'Batch 3 (101–150)',
+                        active: _activeBatch == 2,
+                        onTap: () => _selectBatch(2)),
+                  ],
+                ),
+              ),
+              Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 child: Wrap(
                   alignment: WrapAlignment.center,
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -342,22 +362,23 @@ class _FreePreviewWrapperState extends State<_FreePreviewWrapper> {
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
-                          value: selectedRoute,
+                          value: selectedInBatch,
                           dropdownColor: VaultColors.obsidianCard,
                           style: const TextStyle(
                             color: VaultColors.pure,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
-                          items: VaultRouter.screens
+                          items: batchScreens
                               .map((s) => DropdownMenuItem<String>(
                                     value: s.route,
-                                    child: Text('${s.code} — ${s.title}'),
+                                    child: Text(
+                                        '${s.code} — ${s.title}${s.isFree ? '' : ' (Pro)'}'),
                                   ))
                               .toList(),
                           onChanged: (route) {
                             if (route != null) {
-                              widget.navKey.currentState
+                              _phoneNavKey.currentState
                                   ?.pushReplacementNamed(route);
                             }
                           },
@@ -388,7 +409,7 @@ class _FreePreviewWrapperState extends State<_FreePreviewWrapper> {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(28),
-                      child: widget.child,
+                      child: phoneNavigator,
                     ),
                   ),
                 ),
@@ -414,6 +435,44 @@ class _FreePreviewWrapperState extends State<_FreePreviewWrapper> {
           ),
           modalOverlay,
         ],
+      ),
+    );
+  }
+}
+
+class _BatchTab extends StatelessWidget {
+  const _BatchTab({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: active ? VaultColors.electricLemon : VaultColors.obsidianCard,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: active ? VaultColors.electricLemon : VaultColors.darkBorder,
+            width: 1.5,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            color: active ? VaultColors.obsidian : VaultColors.pure,
+          ),
+        ),
       ),
     );
   }
